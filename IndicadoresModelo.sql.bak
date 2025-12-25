@@ -1,0 +1,713 @@
+
+-- create dimensions
+CREATE TABLE DIM_TIENDA (
+  Id_Tienda INTEGER PRIMARY KEY,
+  Region VARCHAR(30) NOT NULL,
+  Nombre_Tienda VARCHAR(30) NOT NULL,
+  Horario_Tienda VARCHAR(30) NOT NULL,
+  Direccion VARCHAR(50) NOT NULL,
+  Telefono BIGINT NOT NULL,
+  Estado VARCHAR(30) NOT NULL,
+  Fecha_Alta DATE NOT NULL,
+  Estatus_Tienda VARCHAR(15) NOT NULL
+);
+
+CREATE TABLE DIM_PRODUCTO (
+  Id_Producto INTEGER PRIMARY KEY,
+  Nombre_Producto VARCHAR(30) NOT NULL,
+  Categoria VARCHAR(30) NOT NULL,
+  Marca VARCHAR(30) NOT NULL,
+  Peso VARCHAR(50) NOT NULL,
+  Costo_Unitario NUMERIC(10,2) NOT NULL,
+  Fecha_Carga DATE NOT NULL
+);
+
+CREATE TABLE DIM_CLIENTE (
+  Id_Cliente INTEGER PRIMARY KEY,
+  Nombre_Cliente VARCHAR(30) NOT NULL,
+  Genero VARCHAR(1) NOT NULL,
+  Direccion VARCHAR(50) NOT NULL,
+  Telefono BIGINT NOT NULL,
+  Email VARCHAR(100) NOT NULL,
+  Edad INTEGER NOT NULL,
+  Fecha_Alta DATE NOT NULL,
+  Fecha_Cumpleanios DATE NOT NULL
+);
+
+CREATE TABLE DIM_FECHA (
+  Id_Fecha_Transaccion INTEGER PRIMARY KEY,
+  Fecha DATE NOT NULL,
+  Dia VARCHAR(2) NOT NULL,
+  Mes VARCHAR(2) NOT NULL,
+  Anio VARCHAR(4) NOT NULL,
+  Temporada VARCHAR(30) NOT NULL
+);
+
+CREATE TABLE DIM_VENDEDOR (
+  Id_Vendedor INTEGER PRIMARY KEY,
+  Nombre_Vendedor VARCHAR(30) NOT NULL,
+  Fecha_Alta DATE NOT NULL,
+  Direccion VARCHAR(30) NOT NULL,
+  Genero VARCHAR(50) NOT NULL,
+  Celular BIGINT NOT NULL,
+  Fecha_Cumpleanios DATE NOT NULL,
+  Fecha_Baja DATE,
+  Estatus_Vendedor VARCHAR(15) NOT NULL,
+  Id_Tienda_Alta INTEGER NOT NULL, 
+  Id_Tienda_Actual INTEGER NOT NULL
+);
+
+-- create facts 
+CREATE TABLE HECHOS_VENTAS (
+  Id_Transaccion INTEGER PRIMARY KEY,
+  Id_Tienda INTEGER,
+  Id_Producto INTEGER,
+  Id_Cliente INTEGER,
+  Id_Vendedor INTEGER,
+  Unidades_Producto INTEGER,
+  Monto_Total NUMERIC(10,2) NOT NULL,
+  Id_Fecha_Transaccion INTEGER
+);
+
+
+/*create index*/
+CREATE INDEX PK_DIM_TIENDA ON DIM_TIENDA(Id_Tienda,Nombre_Tienda);
+CREATE INDEX PK_DIM_PRODUCTO ON DIM_PRODUCTO(Id_Producto,Nombre_Producto);
+CREATE INDEX PK_DIM_CLIENTE ON DIM_CLIENTE(Id_Cliente,Nombre_Cliente);
+CREATE INDEX PK_DIM_FECHA ON DIM_FECHA(Id_Fecha_Transaccion,Fecha);
+CREATE INDEX PK_DIM_VENDEDOR ON DIM_VENDEDOR(Id_Vendedor,Nombre_Vendedor);
+CREATE INDEX PK_HECHOS_VENTAS ON HECHOS_VENTAS(Id_Transaccion);
+
+/*creation comments*/
+COMMENT ON TABLE DIM_TIENDA IS 'Tabla que almacena información de Tiendas.';
+COMMENT ON COLUMN DIM_TIENDA.Id_Tienda IS 'Clave que identifica la Tienda';
+COMMENT ON COLUMN DIM_TIENDA.Region IS 'Nombre de la Region donde se encuentra la tienda.';
+COMMENT ON COLUMN DIM_TIENDA.Nombre_Tienda IS 'Nombre completo de la tienda.';
+COMMENT ON COLUMN DIM_TIENDA.Horario_Tienda IS 'Horario en el que la Tienda esta laborando.';
+COMMENT ON COLUMN DIM_TIENDA.Direccion IS 'Direccion Fisica de la Tienda.';
+COMMENT ON COLUMN DIM_TIENDA.Telefono IS 'Telefono de la Tienda.';
+COMMENT ON COLUMN DIM_TIENDA.Estado IS 'Estado de la Tienda.';
+COMMENT ON COLUMN DIM_TIENDA.Fecha_Alta IS 'Fecha que se dio de alta la tiendad.';
+COMMENT ON COLUMN DIM_TIENDA.Estatus_Tienda IS 'Estatus activo o inactivo de la tienda.';
+
+COMMENT ON TABLE DIM_PRODUCTO IS 'Tabla que almacena información de los Productos.';
+COMMENT ON COLUMN DIM_PRODUCTO.Id_Producto IS 'Clave que identifica el Producto';
+COMMENT ON COLUMN DIM_PRODUCTO.Nombre_Producto IS 'Nombre del producto.';
+COMMENT ON COLUMN DIM_PRODUCTO.Categoria IS 'Categoría del producto.';
+COMMENT ON COLUMN DIM_PRODUCTO.Marca IS 'Marca del Producto.';
+COMMENT ON COLUMN DIM_PRODUCTO.Peso IS 'Peso Físico en gramos del Producto';
+COMMENT ON COLUMN DIM_PRODUCTO.Fecha_Carga IS 'Fecha que se cargó el producto.';
+
+COMMENT ON TABLE DIM_CLIENTE IS 'Tabla que almacena información de los Clientes.';
+COMMENT ON COLUMN DIM_CLIENTE.Id_Cliente IS 'Clave que identifica al Cliente';
+COMMENT ON COLUMN DIM_CLIENTE.Nombre_Cliente IS 'Nombre Completo del Cliente.';
+COMMENT ON COLUMN DIM_CLIENTE.Genero IS 'Género del Cliente (M para Masculino F para Femenino).';
+COMMENT ON COLUMN DIM_CLIENTE.Direccion IS 'Dirección física del cliente.';
+COMMENT ON COLUMN DIM_CLIENTE.Telefono IS 'Teléfono de contacto del Cliente';
+COMMENT ON COLUMN DIM_CLIENTE.Email IS 'Correo registrado por el cliente.';
+COMMENT ON COLUMN DIM_CLIENTE.Edad IS 'Edad del cliente.';
+COMMENT ON COLUMN DIM_CLIENTE.Fecha_Alta IS 'Fecha de Alta del Cliente.';
+COMMENT ON COLUMN DIM_CLIENTE.Fecha_Cumpleanios IS 'Fecha Cumpleaños del Cliente.';
+
+COMMENT ON TABLE DIM_FECHA IS 'Tabla que almacena el Calendario de las Fechas.';
+COMMENT ON COLUMN DIM_FECHA.Id_Fecha_Transaccion IS 'Identificador de la Fecha del Calendario';
+COMMENT ON COLUMN DIM_FECHA.Fecha IS 'Fecha del Calendario.';
+COMMENT ON COLUMN DIM_FECHA.Dia IS 'Extracción del Día de la Fecha.';
+COMMENT ON COLUMN DIM_FECHA.Mes IS 'Extracción del Mes de la Fecha.';
+COMMENT ON COLUMN DIM_FECHA.Anio IS 'Extracción del Año de la Fecha';
+COMMENT ON COLUMN DIM_FECHA.Temporada IS 'Temporada de la Fecha: Primavera , Verano, Otoño , Invierno.';
+
+COMMENT ON TABLE DIM_VENDEDOR IS 'Tabla que almacena información de los Vendedores.';
+COMMENT ON COLUMN DIM_VENDEDOR.Id_Vendedor IS 'Clave que identifica al Vendedor';
+COMMENT ON COLUMN DIM_VENDEDOR.Nombre_Vendedor IS 'Nombre completo del Vendedor.';
+COMMENT ON COLUMN DIM_VENDEDOR.Fecha_Alta IS 'Fecha de Alta del Vendedor.';
+COMMENT ON COLUMN DIM_VENDEDOR.Direccion IS 'Dirección Física del Vendedor.';
+COMMENT ON COLUMN DIM_VENDEDOR.Genero IS 'Genero del Vendedor (M para Masculino y F para Femenino)';
+COMMENT ON COLUMN DIM_VENDEDOR.Celular IS 'Numero registrado del Vendedor.';
+COMMENT ON COLUMN DIM_VENDEDOR.Fecha_Cumpleanios IS 'Fecha Cumpleaños del Vendedor.';
+COMMENT ON COLUMN DIM_VENDEDOR.Fecha_Baja IS 'Fecha Baja del Vendedor.';
+COMMENT ON COLUMN DIM_VENDEDOR.Estatus_Vendedor IS 'Estatus del Vendedor.';
+COMMENT ON COLUMN DIM_VENDEDOR.Id_Tienda_Alta IS 'Identificador de la Tienda Alta del Vendedor.';
+COMMENT ON COLUMN DIM_VENDEDOR.Id_Tienda_Actual IS 'Identificador de la Tienda en la que el vendedor esta actualmente.';
+
+COMMENT ON TABLE HECHOS_VENTAS IS 'Tabla que almacena las transacciones realizadas de las tiendas.';
+COMMENT ON COLUMN HECHOS_VENTAS.Id_Transaccion IS 'Clave que identifica la Transacción';
+COMMENT ON COLUMN HECHOS_VENTAS.Id_Tienda IS 'Clave que identifica la Tienda.';
+COMMENT ON COLUMN HECHOS_VENTAS.Id_Producto IS 'Clave que identifica el Producto.';
+COMMENT ON COLUMN HECHOS_VENTAS.Id_Cliente IS 'Clave que identifica el Cliente.';
+COMMENT ON COLUMN HECHOS_VENTAS.Id_Vendedor IS 'Clave que identifica al Vendedor';
+COMMENT ON COLUMN HECHOS_VENTAS.Unidades_Producto IS 'Unidades Vendidas por Producto.';
+COMMENT ON COLUMN HECHOS_VENTAS.Monto_Total IS 'Monto Total de la Venta.';
+COMMENT ON COLUMN HECHOS_VENTAS.Id_Fecha_Transaccion IS 'Id de la fecha cuando se realizó la venta.';
+
+
+-- insert DIM_TIENDA
+INSERT INTO DIM_TIENDA VALUES (1, 'Norte', 'Fulanito','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (2, 'Sur', 'Menganito','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (3, 'Este', 'Agapito','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (4, 'Oeste', 'Solovino','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (5, 'Centro', 'Paquitas','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (6, 'Norte', 'Fulanito1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (7, 'Sur', 'Menganito1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (8, 'Este', 'Agapito1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (9, 'Oeste', 'Solovino1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (10, 'Centro', 'Paquitas1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (11, 'Norte', 'Fulanito2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (12, 'Sur', 'Menganito2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (13, 'Este', 'Agapito2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (14, 'Oeste', 'Solovino2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (15, 'Centro', 'Paquitas2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (16, 'Norte', 'Fulanito3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (17, 'Sur', 'Menganito3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (18, 'Este', 'Agapito3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (19, 'Oeste', 'Solovino3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (20, 'Centro', 'Paquitas3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (21, 'Norte', 'Fulanito4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (22, 'Sur', 'Menganito4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (23, 'Este', 'Agapito4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (24, 'Oeste', 'Solovino4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (25, 'Centro', 'Paquitas4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (26, 'Norte', 'Fulanito5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (27, 'Sur', 'Menganito5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (28, 'Este', 'Agapito5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (29, 'Oeste', 'Solovino5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (30, 'Centro', 'Paquitas5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (31, 'Norte', 'Fulanito6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (32, 'Sur', 'Menganito6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (33, 'Este', 'Agapito6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (34, 'Oeste', 'Solovino6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (35, 'Centro', 'Paquitas6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (36, 'Norte', 'Fulanito7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (37, 'Sur', 'Menganito7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (38, 'Este', 'Agapito7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (39, 'Oeste', 'Solovino7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (40, 'Centro', 'Paquitas7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (41, 'Norte', 'Fulanito8','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (42, 'Sur', 'Menganito8','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (43, 'Este', 'Agapito8','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (44, 'Oeste', 'Solovino8','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (45, 'Centro', 'Paquitas9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (46, 'Norte', 'Fulanito9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (47, 'Sur', 'Menganito9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (48, 'Este', 'Agapito9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (49, 'Oeste', 'Solovino9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (50, 'Centro', 'Paquitas9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (51, 'Norte', 'Fulanito10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (52, 'Sur', 'Menganito10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (53, 'Este', 'Agapito10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (54, 'Oeste', 'Solovino10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (55, 'Centro', 'Paquitas10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (56, 'Norte', 'Fulanito11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (57, 'Sur', 'Menganito11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (58, 'Este', 'Agapito11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (59, 'Oeste', 'Solovino11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (60, 'Centro', 'Paquitas11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (61, 'Norte', 'Fulanito','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (62, 'Sur', 'Menganito','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (63, 'Este', 'Agapito','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (64, 'Oeste', 'Solovino','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (65, 'Centro', 'Paquitas','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (66, 'Norte', 'Fulanito1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (67, 'Sur', 'Menganito1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (68, 'Este', 'Agapito1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (69, 'Oeste', 'Solovino1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (70, 'Centro', 'Paquitas1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (71, 'Norte', 'Fulanito2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (72, 'Sur', 'Menganito2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (73, 'Este', 'Agapito2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (74, 'Oeste', 'Solovino2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (75, 'Centro', 'Paquitas2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (76, 'Norte', 'Fulanito3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (77, 'Sur', 'Menganito3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (78, 'Este', 'Agapito3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (79, 'Oeste', 'Solovino3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (80, 'Centro', 'Paquitas3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (81, 'Norte', 'Fulanito4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (82, 'Sur', 'Menganito4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (83, 'Este', 'Agapito4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (84, 'Oeste', 'Solovino4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (85, 'Centro', 'Paquitas4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (86, 'Norte', 'Fulanito5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (87, 'Sur', 'Menganito5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (88, 'Este', 'Agapito5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (89, 'Oeste', 'Solovino5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (90, 'Centro', 'Paquitas5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (91, 'Norte', 'Fulanito6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (92, 'Sur', 'Menganito6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (93, 'Este', 'Agapito6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (94, 'Oeste', 'Solovino6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (95, 'Centro', 'Paquitas6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (96, 'Norte', 'Fulanito7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (97, 'Sur', 'Menganito7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (98, 'Este', 'Agapito7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (99, 'Oeste', 'Solovino7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (100, 'Centro', 'Paquitas7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (101, 'Norte', 'Fulanito8','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (102, 'Sur', 'Menganito8','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (103, 'Este', 'Agapito8','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (104, 'Oeste', 'Solovino8','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (105, 'Centro', 'Paquitas9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (106, 'Norte', 'Fulanito9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (107, 'Sur', 'Menganito9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (108, 'Este', 'Agapito9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (109, 'Oeste', 'Solovino9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (110, 'Centro', 'Paquitas9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (111, 'Norte', 'Fulanito10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (112, 'Sur', 'Menganito10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (113, 'Este', 'Agapito10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (114, 'Oeste', 'Solovino10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (115, 'Centro', 'Paquitas10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (116, 'Norte', 'Fulanito11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (117, 'Sur', 'Menganito11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (118, 'Este', 'Agapito11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (119, 'Oeste', 'Solovino11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (120, 'Centro', 'Paquitas11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (121, 'Norte', 'Fulanito','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (122, 'Sur', 'Menganito','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (123, 'Este', 'Agapito','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (124, 'Oeste', 'Solovino','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (125, 'Centro', 'Paquitas','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (126, 'Norte', 'Fulanito1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (127, 'Sur', 'Menganito1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (128, 'Este', 'Agapito1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (129, 'Oeste', 'Solovino1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (130, 'Centro', 'Paquitas1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (131, 'Norte', 'Fulanito2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (132, 'Sur', 'Menganito2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (133, 'Este', 'Agapito2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (134, 'Oeste', 'Solovino2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (135, 'Centro', 'Paquitas2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (136, 'Norte', 'Fulanito3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (137, 'Sur', 'Menganito3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (138, 'Este', 'Agapito3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (139, 'Oeste', 'Solovino3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (140, 'Centro', 'Paquitas3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (141, 'Norte', 'Fulanito4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (142, 'Sur', 'Menganito4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (143, 'Este', 'Agapito4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (144, 'Oeste', 'Solovino4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (145, 'Centro', 'Paquitas4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (146, 'Norte', 'Fulanito5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (147, 'Sur', 'Menganito5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (148, 'Este', 'Agapito5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (149, 'Oeste', 'Solovino5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (150, 'Centro', 'Paquitas5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (151, 'Norte', 'Fulanito6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (152, 'Sur', 'Menganito6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (153, 'Este', 'Agapito6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (154, 'Oeste', 'Solovino6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (155, 'Centro', 'Paquitas6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (156, 'Norte', 'Fulanito7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (157, 'Sur', 'Menganito7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (158, 'Este', 'Agapito7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (159, 'Oeste', 'Solovino7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (160, 'Centro', 'Paquitas7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (161, 'Norte', 'Fulanito8','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (162, 'Sur', 'Menganito8','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (163, 'Este', 'Agapito8','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (164, 'Oeste', 'Solovino8','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (165, 'Centro', 'Paquitas9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (166, 'Norte', 'Fulanito9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (167, 'Sur', 'Menganito9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (168, 'Este', 'Agapito9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (169, 'Oeste', 'Solovino9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (170, 'Centro', 'Paquitas9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (171, 'Norte', 'Fulanito10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (172, 'Sur', 'Menganito10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (173, 'Este', 'Agapito10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (174, 'Oeste', 'Solovino10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (175, 'Centro', 'Paquitas10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (176, 'Norte', 'Fulanito11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (177, 'Sur', 'Menganito11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (178, 'Este', 'Agapito11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (179, 'Oeste', 'Solovino11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (180, 'Centro', 'Paquitas11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (181, 'Norte', 'Fulanito','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (182, 'Sur', 'Menganito','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (183, 'Este', 'Agapito','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (184, 'Oeste', 'Solovino','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (185, 'Centro', 'Paquitas','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (186, 'Norte', 'Fulanito1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (187, 'Sur', 'Menganito1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (188, 'Este', 'Agapito1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (189, 'Oeste', 'Solovino1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (190, 'Centro', 'Paquitas1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (191, 'Norte', 'Fulanito2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (192, 'Sur', 'Menganito2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (193, 'Este', 'Agapito2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (194, 'Oeste', 'Solovino2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (195, 'Centro', 'Paquitas2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (196, 'Norte', 'Fulanito3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (197, 'Sur', 'Menganito3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (198, 'Este', 'Agapito3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (199, 'Oeste', 'Solovino3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (200, 'Centro', 'Paquitas3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (201, 'Norte', 'Fulanito4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (202, 'Sur', 'Menganito4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (203, 'Este', 'Agapito4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (204, 'Oeste', 'Solovino4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (205, 'Centro', 'Paquitas4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (206, 'Norte', 'Fulanito5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (207, 'Sur', 'Menganito5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (208, 'Este', 'Agapito5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (209, 'Oeste', 'Solovino5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (210, 'Centro', 'Paquitas5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (211, 'Norte', 'Fulanito6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (212, 'Sur', 'Menganito6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (213, 'Este', 'Agapito6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (214, 'Oeste', 'Solovino6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (215, 'Centro', 'Paquitas6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (216, 'Norte', 'Fulanito7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (217, 'Sur', 'Menganito7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (218, 'Este', 'Agapito7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (219, 'Oeste', 'Solovino7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (220, 'Centro', 'Paquitas7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (221, 'Norte', 'Fulanito8','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (222, 'Sur', 'Menganito8','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (223, 'Este', 'Agapito8','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (224, 'Oeste', 'Solovino8','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (225, 'Centro', 'Paquitas9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (226, 'Norte', 'Fulanito9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (227, 'Sur', 'Menganito9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (228, 'Este', 'Agapito9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (229, 'Oeste', 'Solovino9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (230, 'Centro', 'Paquitas9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (231, 'Norte', 'Fulanito10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (232, 'Sur', 'Menganito10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (233, 'Este', 'Agapito10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (234, 'Oeste', 'Solovino10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (235, 'Centro', 'Paquitas10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (236, 'Norte', 'Fulanito11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (237, 'Sur', 'Menganito11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (238, 'Este', 'Agapito11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (239, 'Oeste', 'Solovino11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (240, 'Centro', 'Paquitas11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (241, 'Norte', 'Fulanito','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (242, 'Sur', 'Menganito','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (243, 'Este', 'Agapito','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (244, 'Oeste', 'Solovino','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (245, 'Centro', 'Paquitas','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (246, 'Norte', 'Fulanito1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (247, 'Sur', 'Menganito1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (248, 'Este', 'Agapito1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (249, 'Oeste', 'Solovino1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (250, 'Centro', 'Paquitas1','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (251, 'Norte', 'Fulanito2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (252, 'Sur', 'Menganito2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (253, 'Este', 'Agapito2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (254, 'Oeste', 'Solovino2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (255, 'Centro', 'Paquitas2','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (256, 'Norte', 'Fulanito3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (257, 'Sur', 'Menganito3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (258, 'Este', 'Agapito3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (259, 'Oeste', 'Solovino3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (260, 'Centro', 'Paquitas3','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (261, 'Norte', 'Fulanito4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (262, 'Sur', 'Menganito4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (263, 'Este', 'Agapito4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (264, 'Oeste', 'Solovino4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (265, 'Centro', 'Paquitas4','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (266, 'Norte', 'Fulanito5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (267, 'Sur', 'Menganito5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (268, 'Este', 'Agapito5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (269, 'Oeste', 'Solovino5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (270, 'Centro', 'Paquitas5','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (271, 'Norte', 'Fulanito6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (272, 'Sur', 'Menganito6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (273, 'Este', 'Agapito6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (274, 'Oeste', 'Solovino6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (275, 'Centro', 'Paquitas6','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (276, 'Norte', 'Fulanito7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (277, 'Sur', 'Menganito7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (278, 'Este', 'Agapito7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (279, 'Oeste', 'Solovino7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (280, 'Centro', 'Paquitas7','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (281, 'Norte', 'Fulanito8','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (282, 'Sur', 'Menganito8','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (283, 'Este', 'Agapito8','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (284, 'Oeste', 'Solovino8','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (285, 'Centro', 'Paquitas9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (286, 'Norte', 'Fulanito9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (287, 'Sur', 'Menganito9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (288, 'Este', 'Agapito9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (289, 'Oeste', 'Solovino9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (290, 'Centro', 'Paquitas9','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (291, 'Norte', 'Fulanito10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (292, 'Sur', 'Menganito10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (293, 'Este', 'Agapito10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (294, 'Oeste', 'Solovino10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (295, 'Centro', 'Paquitas10','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (296, 'Norte', 'Fulanito11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Monterrey',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (297, 'Sur', 'Menganito11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Yucatán',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (298, 'Este', 'Agapito11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Veracruz',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (299, 'Oeste', 'Solovino11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Jalisco',now(),'Activa');
+INSERT INTO DIM_TIENDA VALUES (300, 'Centro', 'Paquitas11','10:00 am - 10:00 p.m','Avenida Siempre Viva',9999999999,'Morelos',now(),'Activa');
+
+-- insert DIM_PRODUCTO
+INSERT INTO DIM_PRODUCTO VALUES (1,'Reloj','Accesorio','Guess','50',100,now());
+INSERT INTO DIM_PRODUCTO VALUES (2,'Zapatos','Accesorio','Adidas','150',200,now());
+INSERT INTO DIM_PRODUCTO VALUES (3,'Lampara','Electrodomestico','Xiomi','500',200,now());
+INSERT INTO DIM_PRODUCTO VALUES (4,'Televisor','Electrodomestico','LG','3000',4000,now());
+INSERT INTO DIM_PRODUCTO VALUES (5,'Camisa','Ropa','Guess','90',100,now());
+INSERT INTO DIM_PRODUCTO VALUES (6,'Shorts','Ropa','Shein','80',50,now());
+INSERT INTO DIM_PRODUCTO VALUES (7,'Calcetines','Ropa','Shein','20',10,now());
+INSERT INTO DIM_PRODUCTO VALUES (8,'Collares','Accesorio','Pandora','150',1000,now());
+INSERT INTO DIM_PRODUCTO VALUES (9,'Pulseras','Accesorio','Pandora','140',1500,now());
+INSERT INTO DIM_PRODUCTO VALUES (10,'Maquillaje','Cosmético','Dior','120',500,now());
+INSERT INTO DIM_PRODUCTO VALUES (11,'Reloj','Accesorio','Guess','50',100,now());
+INSERT INTO DIM_PRODUCTO VALUES (12,'Zapatos','Accesorio','Adidas','150',200,now());
+INSERT INTO DIM_PRODUCTO VALUES (13,'Lampara','Electrodomestico','Xiomi','500',300,now());
+INSERT INTO DIM_PRODUCTO VALUES (14,'Televisor','Electrodomestico','LG','3000',500,now());
+INSERT INTO DIM_PRODUCTO VALUES (15,'Camisa','Ropa','Guess','90',300,now());
+INSERT INTO DIM_PRODUCTO VALUES (16,'Shorts','Ropa','Shein','80',200,now());
+INSERT INTO DIM_PRODUCTO VALUES (17,'Calcetines','Ropa','Shein','20',400,now());
+INSERT INTO DIM_PRODUCTO VALUES (18,'Collares','Accesorio','Pandora','150',500,now());
+INSERT INTO DIM_PRODUCTO VALUES (19,'Pulseras','Accesorio','Pandora','140',700,now());
+INSERT INTO DIM_PRODUCTO VALUES (20,'Maquillaje','Cosmético','Dior','120',900,now());
+INSERT INTO DIM_PRODUCTO VALUES (21,'Reloj','Accesorio','Guess','50',1200,now());
+INSERT INTO DIM_PRODUCTO VALUES (22,'Zapatos','Accesorio','Adidas','150',1000,now());
+INSERT INTO DIM_PRODUCTO VALUES (23,'Lampara','Electrodomestico','Xiomi',400,'500',now());
+INSERT INTO DIM_PRODUCTO VALUES (24,'Televisor','Electrodomestico','LG','3000',4600,now());
+INSERT INTO DIM_PRODUCTO VALUES (25,'Camisa','Ropa','Guess','90',400,now());
+INSERT INTO DIM_PRODUCTO VALUES (26,'Shorts','Ropa','Shein','80',500,now());
+INSERT INTO DIM_PRODUCTO VALUES (27,'Calcetines','Ropa','Shein','20',50,now());
+INSERT INTO DIM_PRODUCTO VALUES (28,'Collares','Accesorio','Pandora','150',500,now());
+INSERT INTO DIM_PRODUCTO VALUES (29,'Pulseras','Accesorio','Pandora','140',8000,now());
+INSERT INTO DIM_PRODUCTO VALUES (30,'Maquillaje','Cosmético','Dior','120',1200,now());
+INSERT INTO DIM_PRODUCTO VALUES (31,'Reloj','Accesorio','Guess','50',800,now());
+INSERT INTO DIM_PRODUCTO VALUES (32,'Zapatos','Accesorio','Adidas','150',500,now());
+INSERT INTO DIM_PRODUCTO VALUES (33,'Lampara','Electrodomestico','Xiomi','500',800,now());
+INSERT INTO DIM_PRODUCTO VALUES (34,'Televisor','Electrodomestico','LG','3000',9000,now());
+INSERT INTO DIM_PRODUCTO VALUES (35,'Camisa','Ropa','Guess','90',500,now());
+INSERT INTO DIM_PRODUCTO VALUES (36,'Shorts','Ropa','Shein','80',800,now());
+INSERT INTO DIM_PRODUCTO VALUES (37,'Calcetines','Ropa','Shein','20',700,now());
+INSERT INTO DIM_PRODUCTO VALUES (38,'Collares','Accesorio','Pandora','150',600,now());
+INSERT INTO DIM_PRODUCTO VALUES (39,'Pulseras','Accesorio','Pandora','140',700,now());
+INSERT INTO DIM_PRODUCTO VALUES (40,'Maquillaje','Cosmético','Dior','120',560,now());
+INSERT INTO DIM_PRODUCTO VALUES (41,'Reloj','Accesorio','Guess','50',800,now());
+INSERT INTO DIM_PRODUCTO VALUES (42,'Zapatos','Accesorio','Adidas','150',800,now());
+INSERT INTO DIM_PRODUCTO VALUES (43,'Lampara','Electrodomestico','Xiomi','500',700,now());
+INSERT INTO DIM_PRODUCTO VALUES (44,'Televisor','Electrodomestico','LG','3000',500,now());
+INSERT INTO DIM_PRODUCTO VALUES (45,'Camisa','Ropa','Guess','90',600,now());
+INSERT INTO DIM_PRODUCTO VALUES (46,'Shorts','Ropa','Shein','80',600,now());
+INSERT INTO DIM_PRODUCTO VALUES (47,'Calcetines','Ropa','Shein','20',550,now());
+INSERT INTO DIM_PRODUCTO VALUES (48,'Collares','Accesorio','Pandora','150',222,now());
+INSERT INTO DIM_PRODUCTO VALUES (49,'Pulseras','Accesorio','Pandora','140',123,now());
+INSERT INTO DIM_PRODUCTO VALUES (50,'Maquillaje','Cosmético','Dior','120',455,now());
+INSERT INTO DIM_PRODUCTO VALUES (51,'Reloj','Accesorio','Guess','50',7000,now());
+INSERT INTO DIM_PRODUCTO VALUES (52,'Zapatos','Accesorio','Adidas','150',1300,now());
+INSERT INTO DIM_PRODUCTO VALUES (53,'Lampara','Electrodomestico','Xiomi','500',400,now());
+INSERT INTO DIM_PRODUCTO VALUES (54,'Televisor','Electrodomestico','LG','3000',4500,now());
+INSERT INTO DIM_PRODUCTO VALUES (55,'Camisa','Ropa','Guess','90',110,now());
+INSERT INTO DIM_PRODUCTO VALUES (56,'Shorts','Ropa','Shein','80',120,now());
+INSERT INTO DIM_PRODUCTO VALUES (57,'Calcetines','Ropa','Shein','20',140,now());
+INSERT INTO DIM_PRODUCTO VALUES (58,'Collares','Accesorio','Pandora','150',160,now());
+INSERT INTO DIM_PRODUCTO VALUES (59,'Pulseras','Accesorio','Pandora','140',190,now());
+INSERT INTO DIM_PRODUCTO VALUES (60,'Maquillaje','Cosmético','Dior','120',210,now());
+INSERT INTO DIM_PRODUCTO VALUES (61,'Reloj','Accesorio','Guess','50',560,now());
+INSERT INTO DIM_PRODUCTO VALUES (62,'Zapatos','Accesorio','Adidas','150',234,now());
+INSERT INTO DIM_PRODUCTO VALUES (63,'Lampara','Electrodomestico','Xiomi','500',456,now());
+INSERT INTO DIM_PRODUCTO VALUES (64,'Televisor','Electrodomestico','LG','3000',777,now());
+INSERT INTO DIM_PRODUCTO VALUES (65,'Camisa','Ropa','Guess','90',767,now());
+INSERT INTO DIM_PRODUCTO VALUES (66,'Shorts','Ropa','Shein','80',888,now());
+INSERT INTO DIM_PRODUCTO VALUES (67,'Calcetines','Ropa','Shein','20',999,now());
+INSERT INTO DIM_PRODUCTO VALUES (68,'Collares','Accesorio','Pandora','150',1111,now());
+INSERT INTO DIM_PRODUCTO VALUES (69,'Pulseras','Accesorio','Pandora','140',4555,now());
+INSERT INTO DIM_PRODUCTO VALUES (70,'Maquillaje','Cosmético','Dior','120',124,now());
+INSERT INTO DIM_PRODUCTO VALUES (71,'Reloj','Accesorio','Guess','50',5555,now());
+INSERT INTO DIM_PRODUCTO VALUES (72,'Zapatos','Accesorio','Adidas','150',665,now());
+INSERT INTO DIM_PRODUCTO VALUES (73,'Lampara','Electrodomestico','Xiomi',876,'500',now());
+INSERT INTO DIM_PRODUCTO VALUES (74,'Televisor','Electrodomestico','LG','3000',9876,now());
+INSERT INTO DIM_PRODUCTO VALUES (75,'Camisa','Ropa','Guess','90',657,now());
+INSERT INTO DIM_PRODUCTO VALUES (76,'Shorts','Ropa','Shein','80',768,now());
+INSERT INTO DIM_PRODUCTO VALUES (77,'Calcetines','Ropa','Shein','20',574,now());
+INSERT INTO DIM_PRODUCTO VALUES (78,'Collares','Accesorio','Pandora','150',475,now());
+INSERT INTO DIM_PRODUCTO VALUES (79,'Pulseras','Accesorio','Pandora','140',457,now());
+INSERT INTO DIM_PRODUCTO VALUES (80,'Maquillaje','Cosmético','Dior','120',756,now());
+INSERT INTO DIM_PRODUCTO VALUES (81,'Reloj','Accesorio','Guess','50',567,now());
+INSERT INTO DIM_PRODUCTO VALUES (82,'Zapatos','Accesorio','Adidas','150',586,now());
+INSERT INTO DIM_PRODUCTO VALUES (83,'Lampara','Electrodomestico','Xiomi','500',123,now());
+INSERT INTO DIM_PRODUCTO VALUES (84,'Televisor','Electrodomestico','LG','3000',586,now());
+INSERT INTO DIM_PRODUCTO VALUES (85,'Camisa','Ropa','Guess','90',564,now());
+INSERT INTO DIM_PRODUCTO VALUES (86,'Shorts','Ropa','Shein','80',746,now());
+INSERT INTO DIM_PRODUCTO VALUES (87,'Calcetines','Ropa','Shein','20',456,now());
+INSERT INTO DIM_PRODUCTO VALUES (88,'Collares','Accesorio','Pandora','150',444,now());
+INSERT INTO DIM_PRODUCTO VALUES (89,'Pulseras','Accesorio','Pandora','140',555,now());
+INSERT INTO DIM_PRODUCTO VALUES (90,'Maquillaje','Cosmético','Dior','120',888,now());
+INSERT INTO DIM_PRODUCTO VALUES (91,'Reloj','Accesorio','Guess','50',999,now());
+INSERT INTO DIM_PRODUCTO VALUES (92,'Zapatos','Accesorio','Adidas','150',124,now());
+INSERT INTO DIM_PRODUCTO VALUES (93,'Lampara','Electrodomestico','Xiomi','500',444,now());
+INSERT INTO DIM_PRODUCTO VALUES (94,'Televisor','Electrodomestico','LG','3000',888,now());
+INSERT INTO DIM_PRODUCTO VALUES (95,'Camisa','Ropa','Guess','90',857,now());
+INSERT INTO DIM_PRODUCTO VALUES (96,'Shorts','Ropa','Shein','80',456,now());
+INSERT INTO DIM_PRODUCTO VALUES (97,'Calcetines','Ropa','Shein','20',111,now());
+INSERT INTO DIM_PRODUCTO VALUES (98,'Collares','Accesorio','Pandora','150',2222,now());
+INSERT INTO DIM_PRODUCTO VALUES (99,'Pulseras','Accesorio','Pandora','140',3333,now());
+INSERT INTO DIM_PRODUCTO VALUES (100,'Maquillaje','Cosmético','Dior','120',1111,now());
+
+--Insert DIM_CLIENTE 
+INSERT INTO DIM_CLIENTE VALUES (1,'Fernando Martinez','M','Calle Siempre Viva',9992287276,'fercho.17@hotmail.com','35',now(),'01,10,1990');
+INSERT INTO DIM_CLIENTE VALUES (2,'Agapito Segundo','M','Calle Siempre Viva',9992287271,'fercho.171@hotmail.com','36',now(),'01,10,1990');
+INSERT INTO DIM_CLIENTE VALUES (3,'Solovino Rodriguez','M','Calle Siempre Viva',9992287272,'fercho.172@hotmail.com','37',now(),'01,10,1990');
+INSERT INTO DIM_CLIENTE VALUES (4,'Alberto CasaBlanca','M','Calle Siempre Viva',9992287273,'fercho.173@hotmail.com','38',now(),'01,10,1990');
+INSERT INTO DIM_CLIENTE VALUES (5,'Sasuke Uchiha','M','Calle Siempre Viva',9992287274,'fercho.174@hotmail.com','39',now(),'01,10,1990');
+INSERT INTO DIM_CLIENTE VALUES (6,'Naruto Uzumaki','M','Calle Siempre Viva',9992287275,'fercho.175@hotmail.com','30',now(),'01,10,1990');
+INSERT INTO DIM_CLIENTE VALUES (7,'Saitama Sensei','M','Calle Siempre Viva',9992287277,'fercho.176@hotmail.com','40',now(),'01,10,1990');
+INSERT INTO DIM_CLIENTE VALUES (8,'Ash Ketchup','M','Calle Siempre Viva',9992287278,'fercho.177@hotmail.com','55',now(),'01,10,1990');
+INSERT INTO DIM_CLIENTE VALUES (9,'Peter Parker','M','Calle Siempre Viva',9992287279,'fercho.178@hotmail.com','45',now(),'01,10,1990');
+INSERT INTO DIM_CLIENTE VALUES (10,'Tony Stark','M','Calle Siempre Viva',9992287270,'fercho.179@hotmail.com','33',now(),'01,10,1990');
+
+--Insert DIM_FECHA
+INSERT INTO DIM_FECHA VALUES (1,now(),EXTRACT(DAY FROM now()),EXTRACT(MONTH FROM now()),EXTRACT(YEAR FROM now()),'Invierno');
+INSERT INTO DIM_FECHA VALUES (2,now()- INTERVAL '1 day',EXTRACT(DAY FROM now()- INTERVAL '1 day'),EXTRACT(MONTH FROM now()- INTERVAL '1 day'),EXTRACT(YEAR FROM now()- INTERVAL '1 day'),'Invierno');
+INSERT INTO DIM_FECHA VALUES (3,now()- INTERVAL '2 days',EXTRACT(DAY FROM now()- INTERVAL '2 days'),EXTRACT(MONTH FROM now()- INTERVAL '2 days'),EXTRACT(YEAR FROM now()- INTERVAL '2 days'),'Invierno');
+INSERT INTO DIM_FECHA VALUES (4,now()- INTERVAL '3 days',EXTRACT(DAY FROM now()- INTERVAL '3 days'),EXTRACT(MONTH FROM now()- INTERVAL '3 days'),EXTRACT(YEAR FROM now()- INTERVAL '3 days'),'Invierno');
+INSERT INTO DIM_FECHA VALUES (5,now()- INTERVAL '4 days',EXTRACT(DAY FROM now()- INTERVAL '4 days'),EXTRACT(MONTH FROM now()- INTERVAL '4 days'),EXTRACT(YEAR FROM now()- INTERVAL '4 days'),'Otoño');
+INSERT INTO DIM_FECHA VALUES (6,now()- INTERVAL '5 days',EXTRACT(DAY FROM now()- INTERVAL '5 days'),EXTRACT(MONTH FROM now()- INTERVAL '5 days'),EXTRACT(YEAR FROM now()- INTERVAL '5 days'),'Otoño');
+INSERT INTO DIM_FECHA VALUES (7,now()- INTERVAL '6 days',EXTRACT(DAY FROM now()- INTERVAL '6 days'),EXTRACT(MONTH FROM now()- INTERVAL '6 days'),EXTRACT(YEAR FROM now()- INTERVAL '6 days'),'Otoño');
+INSERT INTO DIM_FECHA VALUES (8,now()- INTERVAL '7 days',EXTRACT(DAY FROM now()- INTERVAL '7 days'),EXTRACT(MONTH FROM now()- INTERVAL '7 days'),EXTRACT(YEAR FROM now()- INTERVAL '7 days'),'Otoño');
+INSERT INTO DIM_FECHA VALUES (9,now()- INTERVAL '95 days',EXTRACT(DAY FROM now()- INTERVAL '95 days'),EXTRACT(MONTH FROM now()- INTERVAL '95 days'),EXTRACT(YEAR FROM now()- INTERVAL '95 days'),'Verano');
+INSERT INTO DIM_FECHA VALUES (10,now()- INTERVAL '96 days',EXTRACT(DAY FROM now()- INTERVAL '96 days'),EXTRACT(MONTH FROM now()- INTERVAL '96 days'),EXTRACT(YEAR FROM now()- INTERVAL '96 days'),'Verano');
+INSERT INTO DIM_FECHA VALUES (11,now()- INTERVAL '97 days',EXTRACT(DAY FROM now()- INTERVAL '97 days'),EXTRACT(MONTH FROM now()),EXTRACT(YEAR FROM now()- INTERVAL '97 days'),'Verano');
+INSERT INTO DIM_FECHA VALUES (12,now()- INTERVAL '98 days',EXTRACT(DAY FROM now()- INTERVAL '98 days'),EXTRACT(MONTH FROM now()- INTERVAL '98 days'),EXTRACT(YEAR FROM now()),'Verano');
+INSERT INTO DIM_FECHA VALUES (13,now()- INTERVAL '190 days',EXTRACT(DAY FROM now()- INTERVAL '190 days'),EXTRACT(MONTH FROM now()- INTERVAL '190 days'),EXTRACT(YEAR FROM now()- INTERVAL '190 days'),'Primavera');
+INSERT INTO DIM_FECHA VALUES (14,now()- INTERVAL '191 days',EXTRACT(DAY FROM now()- INTERVAL '191 days'),EXTRACT(MONTH FROM now()- INTERVAL '191 days'),EXTRACT(YEAR FROM now()- INTERVAL '191 days'),'Primavera');
+INSERT INTO DIM_FECHA VALUES (15,now()- INTERVAL '192 days',EXTRACT(DAY FROM now()- INTERVAL '192 days'),EXTRACT(MONTH FROM now()- INTERVAL '192 days'),EXTRACT(YEAR FROM now()- INTERVAL '192 days'),'Primavera');
+INSERT INTO DIM_FECHA VALUES (16,now()- INTERVAL '193 days',EXTRACT(DAY FROM now()- INTERVAL '193 days'),EXTRACT(MONTH FROM now()- INTERVAL '193 days'),EXTRACT(YEAR FROM now()- INTERVAL '193 days'),'Primavera');
+INSERT INTO DIM_FECHA VALUES (17,now()- INTERVAL '194 days',EXTRACT(DAY FROM now()- INTERVAL '194 days'),EXTRACT(MONTH FROM now()- INTERVAL '194 days'),EXTRACT(YEAR FROM now()- INTERVAL '194 days'),'Primavera');
+
+--Insert DIM_VENDEDOR
+INSERT INTO DIM_VENDEDOR VALUES (1,'Fernando Martinez',now(),'Avenida Siempre Viva','M',9992222222,'01-10-1990',NULL,'Activo',1,1);
+INSERT INTO DIM_VENDEDOR VALUES (2,'Maximiliano',now(),'Avenida Siempre Viva','M',9992222222,'01-10-1990',NULL,'Activo',1,1);
+INSERT INTO DIM_VENDEDOR VALUES (3,'Benito Juarez',now(),'Avenida Siempre Viva','M',9992222222,'01-10-1990',NULL,'Activo',1,1);
+INSERT INTO DIM_VENDEDOR VALUES (4,'Porfirio Diaz',now(),'Avenida Siempre Viva','M',9992222222,'01-10-1990',NULL,'Activo',1,1);
+INSERT INTO DIM_VENDEDOR VALUES (5,'Romulo Remo',now(),'Avenida Siempre Viva','M',9992222222,'01-10-1990',NULL,'Activo',1,1);
+INSERT INTO DIM_VENDEDOR VALUES (6,'Rana Rene',now(),'Avenida Siempre Viva','M',9992222222,'01-10-1990',NULL,'Activo',1,1);
+INSERT INTO DIM_VENDEDOR VALUES (7,'Pancracio Lopez',now(),'Avenida Siempre Viva','M',9992222222,'01-10-1990',NULL,'Activo',1,1);
+INSERT INTO DIM_VENDEDOR VALUES (8,'Juan Gabriel',now(),'Avenida Siempre Viva','M',9992222222,'01-10-1990',NULL,'Activo',1,1);
+INSERT INTO DIM_VENDEDOR VALUES (9,'Axel Rouse',now(),'Avenida Siempre Viva','M',9992222222,'01-10-1990',NULL,'Activo',1,1);
+INSERT INTO DIM_VENDEDOR VALUES (10,'Freddy Mercury',now(),'Avenida Siempre Viva','M',9992222222,'01-10-1990',NULL,'Activo',1,1);
+
+--Insert HECHOS_VENTAS
+INSERT INTO HECHOS_VENTAS VALUES (1,1,1,1,1,2,500,1);
+INSERT INTO HECHOS_VENTAS VALUES (2,2,1,3,3,2,1500,2);
+INSERT INTO HECHOS_VENTAS VALUES (3,2,2,3,3,2,5200,2);
+INSERT INTO HECHOS_VENTAS VALUES (4,2,2,3,3,2,200,3);
+INSERT INTO HECHOS_VENTAS VALUES (5,3,2,4,4,2,300,3);
+INSERT INTO HECHOS_VENTAS VALUES (6,4,2,4,4,2,444,3);
+INSERT INTO HECHOS_VENTAS VALUES (7,5,3,4,4,2,222,4);
+INSERT INTO HECHOS_VENTAS VALUES (8,5,3,4,4,2,333,4);
+INSERT INTO HECHOS_VENTAS VALUES (9,5,3,5,4,2,5400,4);
+INSERT INTO HECHOS_VENTAS VALUES (10,6,3,1,3,2,444,4);
+INSERT INTO HECHOS_VENTAS VALUES (11,6,4,6,3,2,55,2);
+INSERT INTO HECHOS_VENTAS VALUES (12,7,4,6,3,2,777,2);
+INSERT INTO HECHOS_VENTAS VALUES (13,7,4,6,3,2,888,2);
+INSERT INTO HECHOS_VENTAS VALUES (14,7,4,6,3,2,999,2);
+INSERT INTO HECHOS_VENTAS VALUES (15,7,4,6,3,2,1111,1);
+INSERT INTO HECHOS_VENTAS VALUES (16,8,4,6,4,2,2222,1);
+INSERT INTO HECHOS_VENTAS VALUES (17,8,4,1,4,2,3333,2);
+INSERT INTO HECHOS_VENTAS VALUES (18,9,5,1,4,2,4444,2);
+INSERT INTO HECHOS_VENTAS VALUES (19,9,5,1,4,2,5555,2);
+INSERT INTO HECHOS_VENTAS VALUES (20,9,5,1,4,2,6666,2);
+INSERT INTO HECHOS_VENTAS VALUES (21,9,5,1,4,2,7777,11);
+INSERT INTO HECHOS_VENTAS VALUES (22,10,6,1,5,2,1234,12);
+INSERT INTO HECHOS_VENTAS VALUES (23,10,6,1,5,2,2345,13);
+INSERT INTO HECHOS_VENTAS VALUES (24,10,6,1,5,2,4355,14);
+INSERT INTO HECHOS_VENTAS VALUES (25,11,7,1,5,2,550,15);
+INSERT INTO HECHOS_VENTAS VALUES (26,11,7,1,6,2,700,16);
+INSERT INTO HECHOS_VENTAS VALUES (27,11,8,1,6,2,800,17);
+INSERT INTO HECHOS_VENTAS VALUES (28,11,8,1,6,2,900,16);
+INSERT INTO HECHOS_VENTAS VALUES (29,1,8,12,2,600,15);
+INSERT INTO HECHOS_VENTAS VALUES (30,2,8,1,12,2,800,13);
+INSERT INTO HECHOS_VENTAS VALUES (31,3,9,1,13,2,800,13);
+INSERT INTO HECHOS_VENTAS VALUES (32,4,9,1,13,2,999,13);
+INSERT INTO HECHOS_VENTAS VALUES (33,5,9,1,13,2,656,12);
+INSERT INTO HECHOS_VENTAS VALUES (34,6,9,1,1,2,444,11);
+INSERT INTO HECHOS_VENTAS VALUES (35,6,9,1,1,2,555,12);
+INSERT INTO HECHOS_VENTAS VALUES (36,6,9,1,1,2,787,13);
+INSERT INTO HECHOS_VENTAS VALUES (37,7,9,1,1,2,898,14);
+INSERT INTO HECHOS_VENTAS VALUES (38,7,10,1,14,2,765,15);
+INSERT INTO HECHOS_VENTAS VALUES (39,8,10,1,14,2,567,16);
+INSERT INTO HECHOS_VENTAS VALUES (40,8,10,1,14,2,345,10);
+INSERT INTO HECHOS_VENTAS VALUES (41,8,10,1,7,2,567,9);
+INSERT INTO HECHOS_VENTAS VALUES (42,9,10,1,7,2,876,9);
+INSERT INTO HECHOS_VENTAS VALUES (43,1,10,1,7,2,456,9);
+INSERT INTO HECHOS_VENTAS VALUES (44,1,10,1,7,2,123,8);
+INSERT INTO HECHOS_VENTAS VALUES (45,1,10,1,8,2,234,8);
+INSERT INTO HECHOS_VENTAS VALUES (46,10,10,1,9,2,345,5);
+INSERT INTO HECHOS_VENTAS VALUES (47,10,11,1,4,2,456,5);
+INSERT INTO HECHOS_VENTAS VALUES (48,10,11,1,4,2,765,3);
+INSERT INTO HECHOS_VENTAS VALUES (49,11,11,1,4,2,345,2);
+INSERT INTO HECHOS_VENTAS VALUES (50,11,11,1,3,2,456,3);
+INSERT INTO HECHOS_VENTAS VALUES (51,12,11,1,3,2,657,2);
+INSERT INTO HECHOS_VENTAS VALUES (52,12,11,1,3,2,345,2);
+INSERT INTO HECHOS_VENTAS VALUES (53,13,11,1,3,2,567,2);
+INSERT INTO HECHOS_VENTAS VALUES (54,14,11,1,3,2,768,11);
+INSERT INTO HECHOS_VENTAS VALUES (55,15,12,1,3,2,657,11);
+INSERT INTO HECHOS_VENTAS VALUES (56,12,12,1,3,2,657,11);
+INSERT INTO HECHOS_VENTAS VALUES (57,11,12,1,2,2,879,14);
+INSERT INTO HECHOS_VENTAS VALUES (58,1,1,21,2,2,657,14);
+INSERT INTO HECHOS_VENTAS VALUES (59,2,1,21,2,2,445,14);
+INSERT INTO HECHOS_VENTAS VALUES (60,2,1,12,2,2,567,12);
+INSERT INTO HECHOS_VENTAS VALUES (61,2,1,12,2,2,657,12);
+INSERT INTO HECHOS_VENTAS VALUES (62,3,1,12,2,2,657,12);
+INSERT INTO HECHOS_VENTAS VALUES (63,3,1,12,3,2,555,11);
+INSERT INTO HECHOS_VENTAS VALUES (64,3,1,12,4,2,677,11);
+INSERT INTO HECHOS_VENTAS VALUES (65,3,1,12,4,2,234,11);
+INSERT INTO HECHOS_VENTAS VALUES (66,4,1,13,5,2,1000,12);
+INSERT INTO HECHOS_VENTAS VALUES (67,4,1,13,6,2,2000,6);
+INSERT INTO HECHOS_VENTAS VALUES (68,4,1,14,6,2,234,6);
+INSERT INTO HECHOS_VENTAS VALUES (69,4,1,15,6,2,560,6);
+INSERT INTO HECHOS_VENTAS VALUES (70,4,1,15,6,2,500,2);
+
+
+
+
+--MEJORES 3 VENDEDORES NACIONALES 
+SELECT hec.Id_Vendedor
+      ,dim.Nombre_Vendedor
+      ,dim.Id_Tienda_Actual
+      ,sum(hec.Monto_Total) Monto_Total
+FROM HECHOS_VENTAS hec
+INNER JOIN DIM_VENDEDOR dim ON dim.Id_Vendedor = hec.Id_Vendedor 
+group by hec.Id_Vendedor
+      ,dim.Nombre_Vendedor
+      ,dim.Id_Tienda_Actual
+order by Monto_Total DESC
+limit 3;
+
+--MEJOR VENTA DE PRODUCTOS 
+SELECT hec.Id_Producto
+      ,dim.Nombre_Producto
+      ,sum(hec.Unidades_Producto) Unidades_Producto
+      ,sum(hec.Monto_Total) Monto_Total
+FROM HECHOS_VENTAS hec
+INNER JOIN DIM_PRODUCTO dim ON dim.Id_Producto = hec.Id_Producto 
+group by hec.Id_Producto
+      ,dim.Nombre_Producto
+order by Monto_Total DESC
+limit 3;
+
+
+--TEMPORADAS CON MEJOR VENTA 
+SELECT sum(hec.Monto_Total) MONTO_TOTAL
+      ,dim.Nombre_Cliente
+FROM HECHOS_VENTAS hec
+INNER JOIN DIM_CLIENTE dim ON dim.Id_Cliente = hec.Id_Cliente
+GROUP BY Nombre_Cliente
+order by Monto_Total DESC 
+limit 3
+;
+
+
+--CLIENTES MAS ACTIVOS
+SELECT sum(hec.Monto_Total) MONTO_TOTAL
+      ,dim.Nombre_Cliente
+FROM HECHOS_VENTAS hec
+INNER JOIN DIM_CLIENTE dim ON dim.Id_Cliente = hec.Id_Cliente
+GROUP BY Nombre_Cliente
+order by Monto_Total DESC 
+limit 3
+;
+
+
